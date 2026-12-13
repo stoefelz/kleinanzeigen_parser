@@ -231,7 +231,7 @@ def get_search_entries(search_term: str, search_arguments: dict) -> str:
             html_text = response.read().decode("utf-8", errors="replace")
     except OSError as e:
         print("Connection error:", e)
-    return json.dumps([])
+        return json.dumps([])
 
     # only for testing, code above must be commented
     #with open("seite.html", encoding="utf-8") as fp:
