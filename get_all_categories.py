@@ -1,4 +1,4 @@
-import requests
+from urllib.request import Request, urlopen
 import json
 import re
 from bs4 import BeautifulSoup
@@ -21,8 +21,9 @@ def get_all_categories():
         url = basic_url + 's-kategorien.html'
         # without headers request is bocked
         headers = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:102.0) Gecko/20100101 Firefox/102.0' }
-        html_site = requests.get(url, headers=headers)
-        soup = BeautifulSoup(html_site.text, html_parser)
+        with urlopen(Request(url, headers=headers), timeout=15) as response:
+            html_site = response.read()
+        soup = BeautifulSoup(html_site, html_parser)
         
         category_return_item = {}
         

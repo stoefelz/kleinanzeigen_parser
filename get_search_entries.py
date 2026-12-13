@@ -1,5 +1,6 @@
 
-import requests
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 import json
 import re
 from bs4 import BeautifulSoup
@@ -14,8 +15,7 @@ HEADERS = {
     'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:152.0) Gecko/20100101 Firefox/152.0'
 }
 IMAGE_PATTERN = r"(?<=\$_)\d+(?=\.AUTO)"
-SESSION = requests.Session()
-SESSION.headers.update(HEADERS)
+
 
 #for new Site by Chatgpt -------------------------------#
 
@@ -211,7 +211,7 @@ def get_search_entries(search_term: str, search_arguments: dict) -> str:
 
     url = (
         f"{BASE_URL}/s-suchanfrage.html"
-        f"?keywords={search_term}"
+        f"?keywords={quote(search_term, safe='')}"
         f"&categoryId={argument('category')}"
         f"&locationId={argument('zip_code_id')}"
         f"&radius={argument('zip_radius')}"
@@ -227,14 +227,11 @@ def get_search_entries(search_term: str, search_arguments: dict) -> str:
     )
     
     try:
-        response = SESSION.get(url)
-    except requests.RequestException as e:
-        print("Connection error %s", e)
-        return json.dumps([])
-    
-    # utf-8 important for showing right characters
-    response.encoding = "utf-8"
-    html_text = response.text
+        with urlopen(Request(url, headers=HEADERS), timeout=15) as response:
+            html_text = response.read().decode("utf-8", errors="replace")
+    except OSError as e:
+        print("Connection error:", e)
+    return json.dumps([])
 
     # only for testing, code above must be commented
     #with open("seite.html", encoding="utf-8") as fp:

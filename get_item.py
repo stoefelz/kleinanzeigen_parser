@@ -1,4 +1,4 @@
-import requests
+from urllib.request import Request, urlopen
 import json
 import re
 from bs4 import BeautifulSoup
@@ -22,9 +22,10 @@ def get_item(item_id):
         url = basic_url + 's-anzeige/' + str(item_id)
         # without headers request is bocked
         headers = { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64; rv:102.0) Gecko/20100101 Firefox/102.0' }
-        html_site = requests.get(url, headers=headers)
+        with urlopen(Request(url, headers=headers), timeout=15) as response:
+            html_site = response.read()
         # comment follwing line for offline testing
-        soup = BeautifulSoup(html_site.text, html_parser)
+        soup = BeautifulSoup(html_site, html_parser)
         
         # only for offline testing, remove following comments
         #with open('test.html') as fp:
